@@ -7,7 +7,14 @@
 
   class PulseClient {
     constructor() {
-      this.host = window.location.origin || 'http://localhost:4000';
+      let scriptHost = '';
+      if (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) {
+        try {
+          const scriptUrl = new URL(document.currentScript.src);
+          scriptHost = scriptUrl.origin;
+        } catch (e) {}
+      }
+      this.host = scriptHost || (typeof window !== 'undefined' && window.location.origin ? window.location.origin : 'http://localhost:4000');
       this.apiKey = null;
     }
 

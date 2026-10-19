@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: pulse-engine
+    runtime: node
+    plan: free
+    region: frankfurt # ou oregon
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_APP_URL
+        sync: false # Laisser Render définir l'URL publique générée (ex: https://pulse-engine.onrender.com)
