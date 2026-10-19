@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "PulseEngine API (SaaS Multi-Tenant)",
+    "description": "Collection complète de test pour PulseEngine : PulsePay (Paiement seul), PulseStock (Disponibilités live), PulseEvents (Commandes/Réservations) et PulseNotify.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "apiKeyChezBrim",
+      "value": "pk_live_chezbrim",
+      "type": "string"
+    },
+    {
+      "key": "apiKeyStandalonePay",
+      "value": "pk_live_standalone_merchant",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trackingToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Système & Santé",
+      "item": [
+        {
+          "name": "Health Check (Statut global)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Documentation Index",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. PulsePay (Paiement Seul / Standalone)",
+      "item": [
+        {
+          "name": "Créer une session de paiement (Ex: Boutique de mode / Formateur)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.paymentId) {",
+                  "    pm.collectionVariables.set('paymentId', jsonData.data.paymentId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyStandalonePay}}",
+                "description": "Clé du commerçant qui n'utilise QUE le paiement"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 15000,\n  \"currency\": \"XOF\",\n  \"description\": \"Achat Robe Pagne Traditionnel\",\n  \"customer\": {\n    \"name\": \"Afiwa Mensah\",\n    \"phone\": \"+22890112233\",\n    \"email\": \"afiwa@example.com\"\n  },\n  \"returnUrl\": \"https://maboutique.com/merci\",\n  \"cancelUrl\": \"https://maboutique.com/panier\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "payments", "create"]
+            }
+          }
+        },
+        {
+          "name": "Obtenir le statut d'un paiement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyStandalonePay}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/{{paymentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "payments", "{{paymentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Webhook : Simuler confirmation T-Money / Flooz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentId\": \"{{paymentId}}\",\n  \"provider\": \"TMONEY\",\n  \"providerTxId\": \"TMONEY_REF_9847291\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhook",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "payments", "webhook"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. PulseStock (Disponibilité & Ruptures Live)",
+      "item": [
+        {
+          "name": "Vérifier la disponibilité d'un article",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stock/check?ref=poulet_mayo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "stock", "check"],
+              "query": [
+                {
+                  "key": "ref",
+                  "value": "poulet_mayo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mettre un article en RUPTURE (Épuisé)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ref\": \"poulet_mayo\",\n  \"name\": \"Poulet Mayo + Accompagnement\",\n  \"isAvailable\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stock/toggle",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "stock", "toggle"]
+            }
+          }
+        },
+        {
+          "name": "Remettre un article EN STOCK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ref\": \"poulet_mayo\",\n  \"name\": \"Poulet Mayo + Accompagnement\",\n  \"isAvailable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stock/toggle",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "stock", "toggle"]
+            }
+          }
+        },
+        {
+          "name": "Lister tous les articles configurés",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "stock"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. PulseEvents (Commandes, Résas & Machine à États)",
+      "item": [
+        {
+          "name": "Créer une commande (ex: Chez Brïm)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.eventId) {",
+                  "    pm.collectionVariables.set('eventId', jsonData.data.eventId);",
+                  "    pm.collectionVariables.set('trackingToken', jsonData.data.trackingToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"order\",\n  \"customer\": {\n    \"name\": \"Koffi Mensah\",\n    \"phone\": \"+22892112233\",\n    \"address\": \"Bè Kpota, près de la station Total\"\n  },\n  \"items\": [\n    {\n      \"ref\": \"poulet_mayo\",\n      \"name\": \"Poulet Mayo\",\n      \"quantity\": 1,\n      \"unitPrice\": 2500,\n      \"option\": \"Alloco\"\n    },\n    {\n      \"ref\": \"burger_classic\",\n      \"name\": \"Burger\",\n      \"quantity\": 2,\n      \"unitPrice\": 1500\n    }\n  ],\n  \"totalAmount\": 5500,\n  \"notes\": \"Bien pimenté svp\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "events"]
+            }
+          }
+        },
+        {
+          "name": "Lister les commandes du commerce (Pour le Dashboard)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "events"]
+            }
+          }
+        },
+        {
+          "name": "Changer le statut -> PREPARING (En cuisine)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PREPARING\",\n  \"actor\": \"MERCHANT\",\n  \"note\": \"Plat envoyé en cuisson\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "events", "{{eventId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Changer le statut -> READY (Prêt)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"READY\",\n  \"actor\": \"MERCHANT\",\n  \"note\": \"Prêt au comptoir pour livraison\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "events", "{{eventId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Suivi en direct pour le client (Sans clé API)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/public/track/{{trackingToken}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "events", "public", "track", "{{trackingToken}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. PulseNotify (Alertes WhatsApp / SMS)",
+      "item": [
+        {
+          "name": "Envoyer une alerte transactionnelle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Pulse-Api-Key",
+                "value": "{{apiKeyChezBrim}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientPhone\": \"+22892112233\",\n  \"message\": \"Bonjour Koffi, votre commande #5500 chez Chez Brïm est prête !\",\n  \"channel\": \"WHATSAPP\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/notifications/send",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "notifications", "send"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

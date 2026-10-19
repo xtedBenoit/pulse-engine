@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50 text-slate-800">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarifs Transparents — PulseEngine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-full flex flex-col font-sans antialiased bg-slate-50 text-slate-800 selection:bg-brand-500 selection:text-white">
+
+  <!-- Navigation Supérieure Lumineuse -->
+  <header class="border-b border-slate-200 bg-white sticky top-0 z-30 px-6 py-3.5 shadow-xs">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm shadow-brand-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-extrabold tracking-tight text-slate-900 text-lg">Pulse<span class="text-brand-600">Engine</span></span>
+      </a>
+
+      <div class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+        <a href="/" class="text-slate-600 hover:text-slate-900 transition-colors">Accueil</a>
+        <a href="/pricing" class="text-brand-600 font-bold">Tarifs</a>
+        <a href="/login" class="text-slate-600 hover:text-slate-900 transition-colors">Connexion</a>
+        <a href="/register" class="bg-brand-600 hover:bg-brand-700 text-white px-3.5 py-2 rounded-lg font-bold text-xs shadow-sm transition-colors">
+          Créer un compte
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- En-tête -->
+  <main class="flex-1 max-w-6xl mx-auto px-6 py-12 w-full">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <span class="text-xs font-bold font-mono uppercase tracking-widest text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
+        Tarifs Clairs & À la Carte
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-4">
+        Payez uniquement ce dont vous avez besoin.
+      </h1>
+      <p class="text-slate-500 text-sm sm:text-base mt-3 leading-relaxed font-medium">
+        Aucun frais caché, aucun engagement forcé. Choisissez les outils adaptés à votre commerce et démarrez en 1 minute.
+      </p>
+    </div>
+
+    <!-- Grille des Offres -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+      
+      <!-- Carte 1 : Paiement Seul -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-7 flex flex-col justify-between shadow-xs hover:border-slate-300 transition-all">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </div>
+            <span class="text-xs font-semibold text-slate-400 font-mono">Module 1</span>
+          </div>
+
+          <h2 class="text-lg font-bold text-slate-900">Encaissement Seul (PulsePay)</h2>
+          <p class="text-xs text-slate-500 mt-1 font-medium">
+            Pour commerçants, boutiques de mode, formateurs et prestataires qui veulent juste encaisser en ligne.
+          </p>
+
+          <div class="my-6 pb-6 border-b border-slate-100">
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-black text-slate-900 font-mono">1,5%</span>
+              <span class="text-xs text-slate-500 font-medium">/ transaction réussie</span>
+            </div>
+            <span class="text-xs text-emerald-700 font-bold block mt-1 bg-emerald-50 px-2 py-0.5 rounded w-fit">0 FCFA d'abonnement mensuel</span>
+          </div>
+
+          <ul class="space-y-3 text-xs text-slate-700 font-medium">
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Paiements T-Money & Moov Flooz directs</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Génération de lien WhatsApp en 10 secondes</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Suivi en direct des encaissements</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Reversement automatique sur votre numéro</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="/register" class="mt-8 block w-full text-center py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+          Commencer sans abonnement
+        </a>
+      </div>
+
+      <!-- Carte 2 : Pack Opérations & Restaurant (Recommandé) -->
+      <div class="bg-white border-2 border-brand-600 rounded-3xl p-7 flex flex-col justify-between relative shadow-lg shadow-brand-500/10">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-600 text-white font-black text-[11px] px-3.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+          Idéal pour Restaurants
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <span class="text-xs font-bold text-brand-600 font-mono">Pack Intégral</span>
+          </div>
+
+          <h2 class="text-lg font-bold text-slate-900">Tout-en-un (Opérations & Ventes)</h2>
+          <p class="text-xs text-slate-500 mt-1 font-medium">
+            Pour restaurants, fast-foods et cuisines qui gèrent des commandes, la préparation et la livraison.
+          </p>
+
+          <div class="my-6 pb-6 border-b border-slate-100">
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-black text-slate-900 font-mono">7 000</span>
+              <span class="text-xs text-slate-500 font-bold">FCFA / mois</span>
+            </div>
+            <span class="text-xs text-slate-400 block mt-1">+ 1,5% sur les règlements en ligne</span>
+          </div>
+
+          <ul class="space-y-3 text-xs text-slate-700 font-medium">
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>Module de paiement complet</strong> inclus</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>Écran cuisine KDS</strong> avec alertes sonores</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>Suivi client en direct</strong> (statut commande)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span><strong>Gestion des ruptures</strong> en 1 clic (PulseStock)</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-brand-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Support WhatsApp prioritaire 7j/7</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="/register" class="mt-8 block w-full text-center py-2.5 px-4 rounded-xl font-extrabold text-xs bg-brand-600 hover:bg-brand-700 text-white transition-colors shadow-md shadow-brand-500/20">
+          Créer mon compte restaurant
+        </a>
+      </div>
+
+      <!-- Carte 3 : À la carte modulaire -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-7 flex flex-col justify-between shadow-xs hover:border-slate-300 transition-all">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
+            </div>
+            <span class="text-xs font-semibold text-slate-400 font-mono">Sur-Mesure</span>
+          </div>
+
+          <h2 class="text-lg font-bold text-slate-900">Modules Individuels</h2>
+          <p class="text-xs text-slate-500 mt-1 font-medium">
+            Combinez exactement les fonctionnalités dont votre établissement a besoin.
+          </p>
+
+          <div class="my-6 pb-6 border-b border-slate-100 space-y-3">
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-600">Gestion des commandes :</span>
+              <span class="font-mono font-bold text-slate-900">5 000 FCFA/m</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-600">Gestion des ruptures stock :</span>
+              <span class="font-mono font-bold text-slate-900">3 000 FCFA/m</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-slate-600">Notifications WhatsApp / SMS :</span>
+              <span class="font-mono font-bold text-slate-900">À l'usage</span>
+            </div>
+          </div>
+
+          <ul class="space-y-3 text-xs text-slate-700 font-medium">
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Activation sans engagement</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Tableau de bord épuré sans superflu</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span>Évolutif quand votre activité grandit</span>
+            </li>
+          </ul>
+        </div>
+
+        <a href="/register" class="mt-8 block w-full text-center py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+          Composer mon offre
+        </a>
+      </div>
+
+    </div>
+
+    <!-- FAQ simple pour rassurer -->
+    <div class="mt-16 border-t border-slate-200 pt-12 max-w-3xl mx-auto">
+      <h3 class="text-xl font-black text-slate-900 text-center mb-8">Questions Fréquentes des Commerçants</h3>
+      
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <h4 class="font-bold text-slate-900">Ai-je besoin de compétences en informatique ?</h4>
+          <p class="text-slate-500 mt-1 font-medium">Non, absolument aucune. L'interface a été conçue pour être utilisée directement sur un téléphone portable ou une tablette comme une simple application.</p>
+        </div>
+
+        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <h4 class="font-bold text-slate-900">Comment est-ce que je reçois mon argent ?</h4>
+          <p class="text-slate-500 mt-1 font-medium">Dès qu'un client paie par T-Money ou Moov Flooz via votre lien, les fonds sont immédiatement validés et reversés sur votre compte Mobile Money marchand.</p>
+        </div>
+
+        <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-xs">
+          <h4 class="font-bold text-slate-900">Puis-je utiliser seulement le paiement sans les autres fonctionnalités ?</h4>
+          <p class="text-slate-500 mt-1 font-medium">Oui ! C'est le principe de base de PulseEngine. Si vous vendez des vêtements, des cours ou des prestations, vous n'activez que le paiement en ligne.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-400 font-medium">
+    <p>PulseEngine © 2026 — Plateforme d'opérations et de paiements simple pour l'Afrique de l'Ouest.</p>
+  </footer>
+
+</body>
+</html>

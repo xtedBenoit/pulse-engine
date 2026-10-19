@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseEngine — Infrastructure Modulaire de Paiement & Opérations pour l'Afrique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#F97316',
+            brandDark: '#EA580C',
+            surface: '#0F172A',
+            surfaceCard: '#1E293B',
+            surfaceBorder: '#334155'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-slate-100 font-sans min-h-screen antialiased selection:bg-brand selection:text-white">
+
+  <!-- Header / Navigation -->
+  <header class="border-b border-surfaceBorder/60 sticky top-0 bg-surface/85 backdrop-blur-md z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-emerald-400 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-brand/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div>
+          <span class="text-2xl font-bold font-heading tracking-tight text-white">Pulse<span class="text-brand">Engine</span></span>
+          <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-xs bg-brand/10 text-brand border border-brand/20 font-semibold">Services à la carte</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#modules" class="hover:text-white transition-colors">Services à la carte</a>
+        <a href="/pricing" class="hover:text-white text-emerald-400 font-semibold transition-colors">Tarifs</a>
+        <a href="#use-cases" class="hover:text-white transition-colors">Cas d'usage</a>
+        <a href="#integration" class="hover:text-white transition-colors">Développeurs</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="/login" class="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 transition-colors">
+          Connexion
+        </a>
+        <a href="/register" class="bg-brand hover:bg-brandDark text-slate-950 px-4 py-2 rounded-xl font-extrabold text-xs transition-all shadow-lg shadow-brand/20">
+          Créer un compte
+        </a>
+        <a href="/dashboard" class="hidden sm:flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl font-semibold text-xs transition-colors border border-slate-700">
+          <span>Dashboard</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative pt-20 pb-28 overflow-hidden">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-b from-brand/20 via-brand/5 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-semibold text-brand mb-8">
+        <span>✨ Ne recréez pas tout</span>
+        <span class="text-slate-500">•</span>
+        <span>Adoptez seulement ce dont vous avez besoin</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold font-heading tracking-tight leading-[1.15] mb-8">
+        L'infrastructure modulaire pour <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-amber-400">encaisser & opérer</span> en Afrique
+      </h1>
+
+      <p class="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed">
+        Vous n'avez pas besoin d'un nouveau Shopify. Branchez les briques essentielles sur votre site existant : 
+        <strong>Paiement T-Money/Flooz autonome</strong>, <strong>machine à états de commandes</strong>, <strong>ruptures de stock en direct</strong> et <strong>alertes WhatsApp</strong>.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="/dashboard" class="w-full sm:w-auto bg-brand hover:bg-brandDark text-white px-8 py-4 rounded-full font-bold text-base transition-all shadow-xl shadow-brand/25">
+          Tester le Dashboard Commerçant
+        </a>
+        <a href="#integration" class="w-full sm:w-auto bg-surfaceCard hover:bg-slate-700 text-slate-200 border border-surfaceBorder px-8 py-4 rounded-full font-semibold text-base transition-all">
+          Voir le Code d'Intégration (1 ligne)
+        </a>
+      </div>
+
+      <!-- Quick badges -->
+      <div class="mt-14 flex flex-wrap justify-center gap-6 text-xs text-slate-400 font-medium">
+        <div class="flex items-center gap-2">✅ T-Money & Flooz intégrés</div>
+        <div class="flex items-center gap-2">✅ Cartes bancaires Visa/Mastercard</div>
+        <div class="flex items-center gap-2">✅ Multi-tenant sécurisé</div>
+        <div class="flex items-center gap-2">✅ Zéro abonnement obligatoire pour payer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1 : Les 4 Modules à la Carte -->
+  <section id="modules" class="py-24 border-t border-surfaceBorder/50 bg-slate-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs uppercase tracking-widest text-brand font-bold mb-3">Architecture Découpée</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold font-heading text-white">
+          Chaque service est 100% indépendant
+        </h3>
+        <p class="text-slate-400 mt-4 text-base">
+          Vous voulez juste encaisser par T-Money ? Utilisez PulsePay seul. Vous gérez un restaurant ? Activez l'écosystème complet.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Module 1 : PulsePay -->
+        <div class="bg-surfaceCard p-7 rounded-2xl border border-surfaceBorder hover:border-brand/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-green-500/10 text-green-400 border border-green-500/20 flex items-center justify-center text-2xl mb-6">
+              💳
+            </div>
+            <h4 class="text-xl font-bold font-heading text-white mb-2">PulsePay</h4>
+            <div class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-green-500/10 text-green-400 mb-4">Autonome (Paiement Seul)</div>
+            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+              Encaissez instantanément par <strong>T-Money</strong>, <strong>Moov Flooz</strong> et <strong>Cartes</strong> sur n'importe quel site ou lien WhatsApp.
+            </p>
+          </div>
+          <ul class="text-xs text-slate-400 space-y-2 border-t border-surfaceBorder/60 pt-4">
+            <li>• Liens de paiement partageables</li>
+            <li>• Réconciliation automatique par webhook</li>
+            <li>• Pas besoin de gérer des commandes</li>
+          </ul>
+        </div>
+
+        <!-- Module 2 : PulseEvents -->
+        <div class="bg-surfaceCard p-7 rounded-2xl border border-surfaceBorder hover:border-brand/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-orange-500/10 text-brand border border-brand/20 flex items-center justify-center text-2xl mb-6">
+              📋
+            </div>
+            <h4 class="text-xl font-bold font-heading text-white mb-2">PulseEvents</h4>
+            <div class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-orange-500/10 text-brand mb-4">Opérations & Machine à États</div>
+            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+              Suivez le cycle de vie de vos commandes ou réservations en direct : <em>Reçu ➔ Cuisine ➔ Prêt ➔ Livré</em>.
+            </p>
+          </div>
+          <ul class="text-xs text-slate-400 space-y-2 border-t border-surfaceBorder/60 pt-4">
+            <li>• Écran Cuisine / Caisse avec alerte sonore</li>
+            <li>• Page de tracking live pour le client</li>
+            <li>• Journal d'audit horodaté</li>
+          </ul>
+        </div>
+
+        <!-- Module 3 : PulseStock -->
+        <div class="bg-surfaceCard p-7 rounded-2xl border border-surfaceBorder hover:border-brand/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center text-2xl mb-6">
+              📦
+            </div>
+            <h4 class="text-xl font-bold font-heading text-white mb-2">PulseStock</h4>
+            <div class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 mb-4">Disponibilité Temps Réel</div>
+            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+              Un plat ou un article est épuisé à 19h ? Désactivez-le en <strong>1 clic sur votre smartphone</strong> pour bloquer immédiatement la vente.
+            </p>
+          </div>
+          <ul class="text-xs text-slate-400 space-y-2 border-t border-surfaceBorder/60 pt-4">
+            <li>• Interrupteur On/Off instantané</li>
+            <li>• API de disponibilité interrogeable en live</li>
+            <li>• Évite les déceptions clients</li>
+          </ul>
+        </div>
+
+        <!-- Module 4 : PulseNotify -->
+        <div class="bg-surfaceCard p-7 rounded-2xl border border-surfaceBorder hover:border-brand/40 transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center text-2xl mb-6">
+              💬
+            </div>
+            <h4 class="text-xl font-bold font-heading text-white mb-2">PulseNotify</h4>
+            <div class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 mb-4">WhatsApp Transactionnel</div>
+            <p class="text-slate-300 text-sm leading-relaxed mb-6">
+              Envoyez des confirmations de paiement et des mises à jour automatiques au client sur son WhatsApp sans intervention manuelle.
+            </p>
+          </div>
+          <ul class="text-xs text-slate-400 space-y-2 border-t border-surfaceBorder/60 pt-4">
+            <li>• Message de commande prête</li>
+            <li>• Confirmation de paiement reçu</li>
+            <li>• SMS de secours</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2 : Cas d'Usage Concrets -->
+  <section id="use-cases" class="py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs uppercase tracking-widest text-brand font-bold mb-3">Pour Qui ?</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold font-heading text-white">
+          Chacun l'utilise selon ses besoins réels
+        </h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Cas 1 -->
+        <div class="bg-surfaceCard p-8 rounded-2xl border border-surfaceBorder">
+          <div class="text-3xl mb-4">👗</div>
+          <h4 class="text-xl font-bold font-heading text-white mb-2">La Vendeuse de Prêt-à-porter</h4>
+          <p class="text-sm font-semibold text-green-400 mb-4">Prend uniquement : PulsePay</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Elle vend sur Instagram et WhatsApp. Elle n'a pas besoin de cuisine ni d'ERP. Elle génère un lien PulsePay de 15 000 FCFA, l'envoie à sa cliente, et reçoit les fonds par T-Money automatiquement.
+          </p>
+          <div class="p-3 bg-slate-900 rounded-lg text-xs text-slate-400">
+            « J'ai juste besoin d'encaisser sans envoyer mon numéro perso. »
+          </div>
+        </div>
+
+        <!-- Cas 2 -->
+        <div class="bg-surfaceCard p-8 rounded-2xl border border-surfaceBorder">
+          <div class="text-3xl mb-4">🍗</div>
+          <h4 class="text-xl font-bold font-heading text-white mb-2">Le Restaurant (Ex: Chez Brïm)</h4>
+          <p class="text-sm font-semibold text-brand mb-4">Prend : Le Pack Complet</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Commandes en ligne avec choix d'accompagnements, alerte sonore en cuisine, gestion des ruptures d'alloco en direct, encaissement T-Money et suivi livreur.
+          </p>
+          <div class="p-3 bg-slate-900 rounded-lg text-xs text-slate-400">
+            « La cuisine sait exactement quoi préparer sans se perdre dans WhatsApp. »
+          </div>
+        </div>
+
+        <!-- Cas 3 -->
+        <div class="bg-surfaceCard p-8 rounded-2xl border border-surfaceBorder">
+          <div class="text-3xl mb-4">💻</div>
+          <h4 class="text-xl font-bold font-heading text-white mb-2">L'Agence Web / Développeur</h4>
+          <p class="text-sm font-semibold text-purple-400 mb-4">Prend : Le Widget SDK Drop-in</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Il crée des sites pour ses clients (WordPress, React, HTML). Il intègre le script PulseEngine en 1 balise pour offrir à ses clients les paiements locaux et le suivi en temps réel.
+          </p>
+          <div class="p-3 bg-slate-900 rounded-lg text-xs text-slate-400">
+            « 5 minutes d'intégration au lieu de 2 semaines avec les banques. »
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 : Développeur & Intégration en 1 ligne -->
+  <section id="integration" class="py-24 border-t border-surfaceBorder/50 bg-slate-900/60">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-xs uppercase tracking-widest text-brand font-bold mb-3">Intégration Drop-in</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold font-heading text-white">
+          Intégrez PulsePay sur n'importe quel site en 2 lignes de code
+        </h3>
+      </div>
+
+      <div class="bg-slate-950 rounded-2xl border border-surfaceBorder p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800 text-xs text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+            <span class="ml-2 font-mono">index.html (Votre site quelconque)</span>
+          </div>
+          <span>HTML / JavaScript</span>
+        </div>
+
+        <pre class="font-mono text-xs sm:text-sm text-slate-300 overflow-x-auto leading-relaxed">
+<span class="text-slate-500">&lt;!-- 1. Inclure le SDK PulseEngine --&gt;</span>
+<span class="text-pink-400">&lt;script</span> <span class="text-amber-300">src</span>=<span class="text-green-300">"http://localhost:4000/pulse.js"</span><span class="text-pink-400">&gt;&lt;/script&gt;</span>
+
+<span class="text-slate-500">&lt;!-- 2. Initialiser avec votre clé commerce --&gt;</span>
+<span class="text-pink-400">&lt;script&gt;</span>
+  <span class="text-blue-400">Pulse</span>.<span class="text-yellow-300">init</span>({ <span class="text-blue-300">apiKey</span>: <span class="text-green-300">'pk_live_maboutique'</span> });
+
+  <span class="text-blue-400">function</span> <span class="text-yellow-300">payerArticle</span>() {
+    <span class="text-blue-400">Pulse</span>.<span class="text-yellow-300">pay</span>({
+      <span class="text-blue-300">amount</span>: <span class="text-purple-400">10000</span>,
+      <span class="text-blue-300">description</span>: <span class="text-green-300">'Achat Sac à main'</span>,
+      <span class="text-blue-300">customer</span>: { <span class="text-blue-300">name</span>: <span class="text-green-300">'Ablam'</span>, <span class="text-blue-300">phone</span>: <span class="text-green-300">'+22890000000'</span> }
+    });
+  }
+<span class="text-pink-400">&lt;/script&gt;</span>
+
+<span class="text-slate-500">&lt;!-- 3. Bouton d'encaissement --&gt;</span>
+<span class="text-pink-400">&lt;button</span> <span class="text-amber-300">onclick</span>=<span class="text-green-300">"payerArticle()"</span><span class="text-pink-400">&gt;</span>Payer par T-Money ou Flooz<span class="text-pink-400">&gt;&lt;/button&gt;</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Final -->
+  <section class="py-24 text-center">
+    <div class="max-w-4xl mx-auto px-4">
+      <h3 class="text-3xl sm:text-5xl font-extrabold font-heading text-white mb-6">
+        Prêt à voir PulseEngine en action ?
+      </h3>
+      <p class="text-slate-400 text-lg mb-8 max-w-2xl mx-auto">
+        Accédez dès maintenant au portail commerçant pour tester la création de liens de paiement, le tableau de bord de commandes et la gestion de stocks en direct.
+      </p>
+      <a href="/dashboard" class="inline-flex items-center gap-3 bg-brand hover:bg-brandDark text-white px-9 py-4 rounded-full font-bold text-lg transition-all shadow-2xl shadow-brand/30">
+        <span>Ouvrir le Portail Commerçant</span>
+        <span>→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-surfaceBorder py-8 text-center text-xs text-slate-500">
+    <p>&copy; 2026 PulseEngine. Infrastructure modulaire pour l'Afrique. Tous droits réservés.</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+### ====================================================================
+### PULSE ENGINE — FICHIER DE TEST REST (VS Code REST Client ou Thunder Client)
+### ====================================================================
+
+@baseUrl = http://localhost:4000
+@apiKeyChezBrim = pk_live_chezbrim
+@apiKeyStandalonePay = pk_live_standalone_merchant
+
+### 1. Test de Santé du Moteur
+GET {{baseUrl}}/health
+
+### 2. Test Racine & Modules
+GET {{baseUrl}}/
+
+### --------------------------------------------------------------------
+### MODULE 1 : PULSEPAY (Paiement Seul / Autonome)
+### --------------------------------------------------------------------
+
+### 3. Créer une session de paiement standalone (Boutique de mode, formateur, etc.)
+# @name createPayment
+POST {{baseUrl}}/api/v1/payments/create
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyStandalonePay}}
+
+{
+  "amount": 15000,
+  "currency": "XOF",
+  "description": "Achat Robe Pagne Traditionnel",
+  "customer": {
+    "name": "Afiwa Mensah",
+    "phone": "+22890112233",
+    "email": "afiwa@example.com"
+  },
+  "returnUrl": "https://maboutique.com/merci",
+  "cancelUrl": "https://maboutique.com/panier"
+}
+
+### 4. Vérifier le statut du paiement
+@paymentId = {{createPayment.response.body.data.paymentId}}
+GET {{baseUrl}}/api/v1/payments/{{paymentId}}
+X-Pulse-Api-Key: {{apiKeyStandalonePay}}
+
+### 5. Webhook : Simuler la validation d'un paiement T-Money
+POST {{baseUrl}}/api/v1/payments/webhook
+Content-Type: application/json
+
+{
+  "paymentId": "{{paymentId}}",
+  "provider": "TMONEY",
+  "providerTxId": "TMONEY_REF_8923741"
+}
+
+### --------------------------------------------------------------------
+### MODULE 2 : PULSESTOCK (Disponibilité & Ruptures en Direct)
+### --------------------------------------------------------------------
+
+### 6. Vérifier la disponibilité d'un article
+GET {{baseUrl}}/api/v1/stock/check?ref=poulet_mayo
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+### 7. Mettre l'article en RUPTURE (Épuisé)
+PATCH {{baseUrl}}/api/v1/stock/toggle
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+{
+  "ref": "poulet_mayo",
+  "name": "Poulet Mayo + Accompagnement",
+  "isAvailable": false
+}
+
+### 8. Revérifier la disponibilité (Doit retourner isAvailable: false)
+GET {{baseUrl}}/api/v1/stock/check?ref=poulet_mayo
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+### 9. Remettre l'article EN STOCK
+PATCH {{baseUrl}}/api/v1/stock/toggle
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+{
+  "ref": "poulet_mayo",
+  "name": "Poulet Mayo + Accompagnement",
+  "isAvailable": true
+}
+
+### --------------------------------------------------------------------
+### MODULE 3 : PULSEEVENTS (Commandes, Réservations & Machine à États)
+### --------------------------------------------------------------------
+
+### 10. Créer une commande complète (Chez Brïm)
+# @name createOrder
+POST {{baseUrl}}/api/v1/events
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+{
+  "eventType": "order",
+  "customer": {
+    "name": "Koffi Mensah",
+    "phone": "+22892112233",
+    "address": "Bè Kpota, près de la station Total"
+  },
+  "items": [
+    {
+      "ref": "poulet_mayo",
+      "name": "Poulet Mayo",
+      "quantity": 1,
+      "unitPrice": 2500,
+      "option": "Alloco"
+    },
+    {
+      "ref": "burger_classic",
+      "name": "Burger",
+      "quantity": 2,
+      "unitPrice": 1500
+    }
+  ],
+  "totalAmount": 5500,
+  "notes": "Bien pimenté svp"
+}
+
+### 11. Lister toutes les commandes reçues (Pour le Dashboard Commerçant)
+GET {{baseUrl}}/api/v1/events
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+### 12. Passer la commande en statut 'PREPARING' (En cuisine)
+@eventId = {{createOrder.response.body.data.eventId}}
+PATCH {{baseUrl}}/api/v1/events/{{eventId}}/status
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+{
+  "status": "PREPARING",
+  "actor": "MERCHANT",
+  "note": "Plat envoyé en cuisson"
+}
+
+### 13. Passer la commande en statut 'READY' (Prêt au comptoir)
+PATCH {{baseUrl}}/api/v1/events/{{eventId}}/status
+Content-Type: application/json
+X-Pulse-Api-Key: {{apiKeyChezBrim}}
+
+{
+  "status": "READY",
+  "actor": "MERCHANT",
+  "note": "Prêt pour livraison"
+}
+
+### 14. Suivi en direct pour le Client Final (Aucune clé API nécessaire)
+@trackingToken = {{createOrder.response.body.data.trackingToken}}
+GET {{baseUrl}}/api/v1/events/public/track/{{trackingToken}}

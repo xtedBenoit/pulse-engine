@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulsePay — Paiement Sécurisé</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 bg-gradient-to-b from-slate-900 to-slate-950">
+
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <!-- En-tête -->
+    <div class="p-6 border-b border-slate-800/80 bg-slate-900/50 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-400 text-sm">
+          ⚡
+        </div>
+        <div>
+          <span class="font-extrabold tracking-tight text-white text-sm">Pulse<span class="text-emerald-400">Pay</span></span>
+          <span class="text-[10px] text-slate-400 block -mt-1 font-mono">Paiement Sécurisé</span>
+        </div>
+      </div>
+      <span id="sessionStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+        Chargement...
+      </span>
+    </div>
+
+    <!-- Détail Montant & Motif -->
+    <div class="p-6 text-center border-b border-slate-800/60 bg-slate-950/40">
+      <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Montant à régler</span>
+      <div class="mt-1 flex items-baseline justify-center gap-1.5">
+        <span id="displayAmount" class="text-3xl font-black text-white font-mono tracking-tight">—</span>
+        <span id="displayCurrency" class="text-sm font-bold text-emerald-400">XOF</span>
+      </div>
+      <p id="displayDescription" class="mt-2 text-xs text-slate-300 max-w-xs mx-auto truncate font-medium">
+        Chargement des détails...
+      </p>
+      <div class="mt-2 text-[11px] text-slate-500 font-mono" id="displayCustomer"></div>
+    </div>
+
+    <!-- Formulaire de Choix du Moyen de Paiement -->
+    <div id="checkoutFormSection" class="p-6 space-y-5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2.5">
+          Sélectionnez votre moyen de paiement
+        </label>
+        
+        <div class="grid grid-cols-3 gap-2.5" id="providerSelector">
+          <!-- T-Money -->
+          <button type="button" onclick="selectProvider('TMONEY')" id="btn-tmoney" class="provider-btn p-3 rounded-xl border border-amber-500/60 bg-amber-950/20 text-center flex flex-col items-center justify-center gap-1.5 transition-all">
+            <span class="text-xl">🟡</span>
+            <span class="text-xs font-bold text-amber-300">T-Money</span>
+            <span class="text-[9px] text-amber-400/80">Togocom</span>
+          </button>
+
+          <!-- Moov Flooz -->
+          <button type="button" onclick="selectProvider('FLOOZ')" id="btn-flooz" class="provider-btn p-3 rounded-xl border border-slate-800 bg-slate-950 text-center flex flex-col items-center justify-center gap-1.5 hover:border-sky-500/40 transition-all opacity-70">
+            <span class="text-xl">🔵</span>
+            <span class="text-xs font-bold text-sky-300">Moov Flooz</span>
+            <span class="text-[9px] text-sky-400/80">Moov Africa</span>
+          </button>
+
+          <!-- Carte Bancaire -->
+          <button type="button" onclick="selectProvider('CARD')" id="btn-card" class="provider-btn p-3 rounded-xl border border-slate-800 bg-slate-950 text-center flex flex-col items-center justify-center gap-1.5 hover:border-slate-600 transition-all opacity-70">
+            <span class="text-xl">💳</span>
+            <span class="text-xs font-bold text-slate-200">Carte</span>
+            <span class="text-[9px] text-slate-400">Visa / MC</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Saisie Téléphone Mobile Money -->
+      <div id="phoneInputGroup">
+        <label class="block text-xs font-medium text-slate-300 mb-1" id="phoneLabel">Numéro de téléphone Togocom</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-mono text-slate-400">+228</span>
+          <input type="tel" id="payerPhone" placeholder="90 12 34 56" class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-14 pr-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 font-mono">
+        </div>
+        <span class="text-[10px] text-slate-500 mt-1 block">Une invite USSD sera envoyée instantanément sur ce numéro.</span>
+      </div>
+
+      <!-- Bouton d'action -->
+      <button type="button" id="btnSubmitPayment" onclick="processPayment()" class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold rounded-xl text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+        <span id="btnSubmitText">Payer maintenant</span>
+      </button>
+    </div>
+
+    <!-- Écran de Succès (Si déjà payé ou après paiement) -->
+    <div id="successSection" class="hidden p-8 text-center space-y-4">
+      <div class="w-14 h-14 rounded-full bg-emerald-950 border border-emerald-500/60 text-emerald-400 flex items-center justify-center text-2xl mx-auto shadow-xl shadow-emerald-500/20">
+        ✓
+      </div>
+      <div>
+        <h3 class="text-lg font-black text-white">Paiement Réussi !</h3>
+        <p class="text-xs text-slate-400 mt-1">Votre transaction a été validée et confirmée auprès de l'opérateur.</p>
+      </div>
+      <div class="p-3 bg-slate-950 rounded-lg border border-slate-800 text-xs font-mono space-y-1 text-left text-slate-300">
+        <div class="flex justify-between"><span class="text-slate-500">ID Session :</span> <span id="successPaymentId" class="text-emerald-400 font-bold"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Référence Tx :</span> <span id="successTxId" class="text-white"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Opérateur :</span> <span id="successProvider" class="text-amber-400"></span></div>
+      </div>
+      <a id="btnReturnMerchant" href="/dashboard" class="inline-block w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg text-xs transition-colors">
+        Retour au commerce
+      </a>
+    </div>
+
+    <!-- Footer sécurité -->
+    <div class="p-3 bg-slate-950 border-t border-slate-800/60 text-center text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+      <span>🔒 Chiffrement SSL 256-bit • Opéré par PulseEngine</span>
+    </div>
+  </div>
+
+  <script>
+    const pathParts = window.location.pathname.split('/');
+    const paymentId = pathParts[pathParts.length - 1];
+    let selectedProvider = 'TMONEY';
+    let currentSession = null;
+
+    function selectProvider(provider) {
+      selectedProvider = provider;
+      document.querySelectorAll('.provider-btn').forEach(btn => {
+        btn.classList.remove('border-amber-500/60', 'bg-amber-950/20', 'border-sky-500/60', 'bg-sky-950/20', 'border-emerald-500/60', 'bg-emerald-950/20');
+        btn.classList.add('border-slate-800', 'bg-slate-950', 'opacity-70');
+      });
+
+      const activeBtn = document.getElementById(`btn-${provider.toLowerCase()}`);
+      activeBtn.classList.remove('opacity-70', 'border-slate-800', 'bg-slate-950');
+
+      const phoneGroup = document.getElementById('phoneInputGroup');
+      const phoneLabel = document.getElementById('phoneLabel');
+
+      if (provider === 'TMONEY') {
+        activeBtn.classList.add('border-amber-500/60', 'bg-amber-950/20');
+        phoneGroup.classList.remove('hidden');
+        phoneLabel.textContent = 'Numéro de téléphone Togocom (T-Money)';
+      } else if (provider === 'FLOOZ') {
+        activeBtn.classList.add('border-sky-500/60', 'bg-sky-950/20');
+        phoneGroup.classList.remove('hidden');
+        phoneLabel.textContent = 'Numéro de téléphone Moov Africa (Flooz)';
+      } else {
+        activeBtn.classList.add('border-emerald-500/60', 'bg-emerald-950/20');
+        phoneGroup.classList.add('hidden');
+      }
+    }
+
+    async function loadSession() {
+      try {
+        const res = await fetch(`/api/v1/payments/public/${paymentId}`);
+        const json = await res.json();
+
+        if (json.success && json.data) {
+          currentSession = json.data;
+          renderSessionDetails();
+        } else {
+          document.getElementById('displayDescription').textContent = 'Session de paiement introuvable ou expirée.';
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById('displayDescription').textContent = 'Erreur lors du chargement de la session.';
+      }
+    }
+
+    function renderSessionDetails() {
+      document.getElementById('displayAmount').textContent = currentSession.amount.toLocaleString();
+      document.getElementById('displayCurrency').textContent = currentSession.currency;
+      document.getElementById('displayDescription').textContent = currentSession.description;
+      
+      if (currentSession.customerName || currentSession.customerPhone) {
+        document.getElementById('displayCustomer').textContent = 
+          `Client : ${currentSession.customerName || ''} ${currentSession.customerPhone || ''}`;
+        if (currentSession.customerPhone) {
+          const raw = currentSession.customerPhone.replace('+228', '').trim();
+          document.getElementById('payerPhone').value = raw;
+        }
+      }
+
+      const badge = document.getElementById('sessionStatusBadge');
+      if (currentSession.status === 'PAID') {
+        badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/60';
+        badge.textContent = 'PAYÉ';
+        showSuccessView();
+      } else {
+        badge.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60';
+        badge.textContent = 'EN ATTENTE';
+      }
+    }
+
+    function showSuccessView() {
+      document.getElementById('checkoutFormSection').classList.add('hidden');
+      document.getElementById('successSection').classList.remove('hidden');
+      document.getElementById('successPaymentId').textContent = currentSession.id;
+      document.getElementById('successTxId').textContent = currentSession.providerTxId || `TX_${Date.now().toString().slice(-6)}`;
+      document.getElementById('successProvider').textContent = currentSession.provider || selectedProvider;
+
+      if (currentSession.returnUrl) {
+        document.getElementById('btnReturnMerchant').href = currentSession.returnUrl;
+      }
+    }
+
+    async function processPayment() {
+      const btn = document.getElementById('btnSubmitPayment');
+      const text = document.getElementById('btnSubmitText');
+      btn.disabled = true;
+      text.textContent = 'Envoi de la demande USSD...';
+
+      // Simulation du délai d'approbation Mobile Money
+      setTimeout(async () => {
+        try {
+          const res = await fetch('/api/v1/payments/webhook', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              paymentId: currentSession.id,
+              provider: selectedProvider,
+              providerTxId: `${selectedProvider}_TX_${Math.floor(100000 + Math.random() * 900000)}`,
+            }),
+          });
+          const json = await res.json();
+          if (json.success) {
+            currentSession.status = 'PAID';
+            currentSession.provider = selectedProvider;
+            currentSession.providerTxId = json.data.providerTxId;
+            showSuccessView();
+          } else {
+            alert('Erreur: ' + json.error);
+            btn.disabled = false;
+            text.textContent = 'Payer maintenant';
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Erreur de connexion');
+          btn.disabled = false;
+          text.textContent = 'Payer maintenant';
+        }
+      }, 1200);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSession);
+  </script>
+</body>
+</html>

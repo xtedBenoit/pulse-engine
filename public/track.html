@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseEvents — Suivi de Commande en Temps Réel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-ring {
+      animation: pulse-ring 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 sm:p-6 bg-gradient-to-b from-slate-900 to-slate-950">
+
+  <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+    <!-- Topbar -->
+    <div class="p-4 sm:p-5 border-b border-slate-800 bg-slate-900/60 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
+          ⚡
+        </div>
+        <div>
+          <span class="font-extrabold tracking-tight text-white text-sm">Pulse<span class="text-emerald-400">Events</span></span>
+          <span class="text-[10px] text-slate-400 block -mt-1 font-mono">Suivi en direct</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[11px] font-mono text-emerald-400">Live Sync</span>
+      </div>
+    </div>
+
+    <!-- Bannière Statut Courant -->
+    <div class="p-6 text-center border-b border-slate-800/80 bg-slate-950/40" id="statusHeader">
+      <span class="text-xs text-slate-400 font-mono" id="displayOrderId">Commande #...</span>
+      <h1 class="text-2xl font-black text-white mt-1" id="displayStatusTitle">Chargement...</h1>
+      <p class="text-xs text-slate-400 mt-1" id="displayStatusSubtitle">Recherche des informations de la commande...</p>
+    </div>
+
+    <!-- Stepper Visuel de Progression -->
+    <div class="p-6 border-b border-slate-800/60">
+      <div class="relative flex items-center justify-between">
+        <!-- Ligne de fond -->
+        <div class="absolute left-0 top-1/2 -translate-y-1/2 h-1 w-full bg-slate-800 -z-0"></div>
+        <!-- Ligne de progression dynamique -->
+        <div id="progressLine" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-emerald-500 transition-all duration-700 -z-0" style="width: 15%;"></div>
+
+        <!-- Étape 1 : Reçu -->
+        <div class="flex flex-col items-center relative z-10">
+          <div id="step-1-dot" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-xs font-bold transition-all">
+            1
+          </div>
+          <span class="text-[11px] font-medium text-slate-400 mt-2">Reçue</span>
+        </div>
+
+        <!-- Étape 2 : En préparation -->
+        <div class="flex flex-col items-center relative z-10">
+          <div id="step-2-dot" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-xs font-bold transition-all">
+            2
+          </div>
+          <span class="text-[11px] font-medium text-slate-400 mt-2">Préparation</span>
+        </div>
+
+        <!-- Étape 3 : Prêt -->
+        <div class="flex flex-col items-center relative z-10">
+          <div id="step-3-dot" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-xs font-bold transition-all">
+            3
+          </div>
+          <span class="text-[11px] font-medium text-slate-400 mt-2">Prêt</span>
+        </div>
+
+        <!-- Étape 4 : Livré -->
+        <div class="flex flex-col items-center relative z-10">
+          <div id="step-4-dot" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-xs font-bold transition-all">
+            4
+          </div>
+          <span class="text-[11px] font-medium text-slate-400 mt-2">Livré</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Récapitulatif Articles & Livraison -->
+    <div class="p-6 space-y-4">
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Contenu de votre commande</h3>
+        <div class="bg-slate-950/80 rounded-xl border border-slate-800/80 p-3.5 space-y-2 text-xs" id="displayItemsList">
+          <span class="text-slate-500 italic">Chargement du contenu...</span>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 font-bold">
+        <span class="text-xs text-slate-300">Total à payer / payé :</span>
+        <span class="text-emerald-400 font-mono text-base" id="displayTotalAmount">— XOF</span>
+      </div>
+
+      <div id="deliveryBox" class="bg-slate-950/60 rounded-xl border border-slate-800 p-3.5 text-xs space-y-1">
+        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Détails client & livraison</span>
+        <div class="text-white font-medium" id="displayCustomerName">—</div>
+        <div class="text-slate-400 font-mono text-[11px]" id="displayCustomerPhone">—</div>
+        <div class="text-slate-300 text-[11px]" id="displayCustomerAddress"></div>
+      </div>
+
+      <!-- Journal des événements -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Historique d'activité</h3>
+        <div class="space-y-2" id="displayTimeline">
+          <!-- Timeline injectée par JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-4 bg-slate-950 border-t border-slate-800 text-center text-[11px] text-slate-500 flex items-center justify-between">
+      <span>PulseEngine Event Tracking</span>
+      <button onclick="loadTracking()" class="text-emerald-400 hover:underline">Actualiser 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    const pathParts = window.location.pathname.split('/');
+    const token = pathParts[pathParts.length - 1];
+
+    async function loadTracking() {
+      try {
+        const res = await fetch(`/api/v1/events/public/track/${token}`);
+        const json = await res.json();
+
+        if (json.success && json.data) {
+          renderTracking(json.data.event, json.data.transitions);
+        } else {
+          document.getElementById('displayStatusTitle').textContent = 'Commande introuvable';
+          document.getElementById('displayStatusSubtitle').textContent = 'Vérifiez le lien de suivi reçu.';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderTracking(event, transitions) {
+      document.getElementById('displayOrderId').textContent = `ID Commande : ${event.id}`;
+      document.getElementById('displayTotalAmount').textContent = `${event.totalAmount.toLocaleString()} XOF`;
+      document.getElementById('displayCustomerName').textContent = event.customerName;
+      document.getElementById('displayCustomerPhone').textContent = event.customerPhone;
+      if (event.customerAddress) {
+        document.getElementById('displayCustomerAddress').textContent = `📍 Adresse : ${event.customerAddress}`;
+      }
+
+      // Articles
+      document.getElementById('displayItemsList').innerHTML = event.items.map(i => `
+        <div class="flex justify-between items-center py-1 border-b border-slate-900 last:border-0">
+          <span class="text-white font-medium">${i.quantity}x ${i.name}</span>
+          <span class="font-mono text-slate-300">${(i.quantity * i.unitPrice).toLocaleString()} XOF</span>
+        </div>
+      `).join('');
+
+      // Status Stepper
+      const status = event.status;
+      const progressLine = document.getElementById('progressLine');
+      const dot1 = document.getElementById('step-1-dot');
+      const dot2 = document.getElementById('step-2-dot');
+      const dot3 = document.getElementById('step-3-dot');
+      const dot4 = document.getElementById('step-4-dot');
+
+      const title = document.getElementById('displayStatusTitle');
+      const subtitle = document.getElementById('displayStatusSubtitle');
+
+      // Reset dots
+      [dot1, dot2, dot3, dot4].forEach(d => {
+        d.className = 'w-8 h-8 rounded-full bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-xs font-bold text-slate-400';
+      });
+
+      if (status === 'CREATED') {
+        progressLine.style.width = '10%';
+        dot1.className = 'w-8 h-8 rounded-full bg-sky-500 text-slate-950 font-bold flex items-center justify-center text-xs ring-4 ring-sky-500/20';
+        title.textContent = 'Commande reçue !';
+        subtitle.textContent = 'Votre commande a été transmise à l\'équipe.';
+      } else if (status === 'PREPARING') {
+        progressLine.style.width = '45%';
+        dot1.className = 'w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs';
+        dot2.className = 'w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-bold flex items-center justify-center text-xs ring-4 ring-amber-500/20';
+        title.textContent = 'En préparation 🍳';
+        subtitle.textContent = 'Votre commande est en cours de préparation en cuisine.';
+      } else if (status === 'READY') {
+        progressLine.style.width = '75%';
+        dot1.className = 'w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs';
+        dot2.className = 'w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs';
+        dot3.className = 'w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs ring-4 ring-emerald-500/20';
+        title.textContent = 'Prêt à servir / retirer ! 🛎️';
+        subtitle.textContent = 'Votre commande est prête. Le livreur ou vous-même pouvez la récupérer.';
+      } else if (status === 'DELIVERED') {
+        progressLine.style.width = '100%';
+        [dot1, dot2, dot3, dot4].forEach(d => {
+          d.className = 'w-8 h-8 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-xs';
+        });
+        title.textContent = 'Commande Livrée ✅';
+        subtitle.textContent = 'Merci pour votre confiance. Bon appétit !';
+      }
+
+      // Timeline transitions
+      if (transitions && transitions.length > 0) {
+        document.getElementById('displayTimeline').innerHTML = transitions.map(tr => {
+          const time = new Date(tr.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="flex items-start gap-2.5 text-xs text-slate-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5"></span>
+              <div class="flex-1">
+                <span class="font-medium text-slate-200">${tr.toStatus}</span>
+                ${tr.note ? `<span class="text-slate-400"> — ${tr.note}</span>` : ''}
+              </div>
+              <span class="font-mono text-[10px] text-slate-500">${time}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTracking();
+      // Auto-poll toutes les 5 secondes
+      setInterval(loadTracking, 5000);
+    });
+  </script>
+</body>
+</html>
